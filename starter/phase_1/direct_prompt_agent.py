@@ -12,6 +12,7 @@ openai_api_key = os.getenv("OPENAI_API_KEY")
 prompt = "What is the Capital of France?"
 
 direct_agent = DirectPromptAgent(openai_api_key)
+print(f"Prompt: {prompt}")
 direct_agent_response = direct_agent.respond(prompt)
 
 # Print the response from the agent

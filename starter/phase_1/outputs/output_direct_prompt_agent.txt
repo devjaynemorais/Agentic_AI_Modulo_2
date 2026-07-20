@@ -1,0 +1,3 @@
+Prompt: What is the Capital of France?
+The capital of France is Paris.
+Knowledge source: this answer came from gpt-3.5-turbo's general pre-trained knowledge. No system prompt, external knowledge base, or retrieval context was given to the agent, so it relied solely on what the model learned during training.

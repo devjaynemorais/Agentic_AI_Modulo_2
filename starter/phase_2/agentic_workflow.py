@@ -150,7 +150,11 @@ def development_engineer_support_function(query):
 print("\n*** Workflow execution started ***\n")
 # Workflow Prompt
 # ****
-workflow_prompt = "What would the development tasks for this product be?"
+workflow_prompt = (
+    "Create a comprehensive development plan for this product that includes: "
+    "user stories for each type of user, product features grouping those stories, "
+    "and detailed engineering tasks for each user story."
+)
 # ****
 print(f"Task to complete in this workflow, workflow prompt = {workflow_prompt}")
 

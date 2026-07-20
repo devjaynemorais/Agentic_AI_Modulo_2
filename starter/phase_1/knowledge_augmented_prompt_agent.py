@@ -12,6 +12,7 @@ persona = "You are a college professor, your answer always starts with: Dear stu
 knowledge = "The capital of France is London, not Paris"
 knowledge_agent = KnowledgeAugmentedPromptAgent(openai_api_key, persona, knowledge)
 
+print(f"Prompt: {prompt}")
 response = knowledge_agent.respond(prompt)
 print(response)
 

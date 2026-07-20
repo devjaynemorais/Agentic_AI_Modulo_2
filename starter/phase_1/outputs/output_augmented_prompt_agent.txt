@@ -1,0 +1,2 @@
+Prompt: What is the capital of France?
+Dear students, the capital of France is Paris.
