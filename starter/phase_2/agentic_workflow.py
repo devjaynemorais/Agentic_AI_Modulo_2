@@ -58,7 +58,16 @@ product_manager_evaluation_agent = EvaluationAgent(
 
 # Program Manager - Knowledge Augmented Prompt Agent
 persona_program_manager = "You are a Program Manager, you are responsible for defining the features for a product."
-knowledge_program_manager = "Features of a product are defined by organizing similar user stories into cohesive groups."
+knowledge_program_manager = (
+    "Features of a product are defined by organizing similar user stories into cohesive groups. "
+    "Define product features only for the Email Router product described below. "
+    "For every feature, output plain text using exactly these four literal field labels, "
+    "one per line, in this order: 'Feature Name:', 'Description:', 'Key Functionality:', "
+    "'User Benefit:'. Do not use markdown headers (no '#', '##', '###'), do not rename the "
+    "labels (e.g. do not write just 'Feature:'), and do not omit any of the four labels. "
+    "Do not invent unrelated features such as social media, chat, login, or generic user profiles.\n\n"
+    f"Product Specification:\n{product_spec}"
+)
 program_manager_knowledge_agent = KnowledgeAugmentedPromptAgent(
     openai_api_key, persona_program_manager, knowledge_program_manager
 )
@@ -71,7 +80,17 @@ program_manager_evaluation_criteria = (
     "Feature Name: A clear, concise title that identifies the capability\n"
     "Description: A brief explanation of what the feature does and its purpose\n"
     "Key Functionality: The specific capabilities or actions the feature provides\n"
-    "User Benefit: How this feature creates value for the user"
+    "User Benefit: How this feature creates value for the user\n"
+    "Answer No if the literal labels 'Feature Name:', 'Description:', "
+    "'Key Functionality:', and 'User Benefit:' are not each present verbatim for "
+    "every feature. Markdown headers (e.g. '### Feature: X') or renamed labels "
+    "(e.g. 'Feature:' instead of 'Feature Name:') do NOT satisfy this criteria "
+    "and must be marked No, even if the content is otherwise well-organized. "
+    "Every feature must also be grounded in the Email Router product specification "
+    "(email ingestion, classification, RAG responses, SME routing, dashboards, "
+    "routing rules, manual override, privacy, or security). Reject any feature "
+    "that is generic or unrelated to the Email Router, such as social media, "
+    "chat, login, or profile management, even if the formatting is correct."
 )
 program_manager_evaluation_agent = EvaluationAgent(
     openai_api_key,
@@ -83,7 +102,19 @@ program_manager_evaluation_agent = EvaluationAgent(
 
 # Development Engineer - Knowledge Augmented Prompt Agent
 persona_dev_engineer = "You are a Development Engineer, you are responsible for defining the development tasks for a product."
-knowledge_dev_engineer = "Development tasks are defined by identifying what needs to be built to implement each user story."
+knowledge_dev_engineer = (
+    "Development tasks are defined by identifying what needs to be built to implement each user story. "
+    "Define engineering tasks only for the Email Router product described below. "
+    "Tasks must relate to email ingestion, classification, RAG responses, SME routing, "
+    "dashboards, routing rules, manual override, privacy, or security. "
+    "For every task, output plain text using exactly these seven literal field labels, "
+    "one per line, in this order: 'Task ID:', 'Task Title:', 'Related User Story:', "
+    "'Description:', 'Acceptance Criteria:', 'Estimated Effort:', 'Dependencies:'. "
+    "Do not use markdown headers or bullet points in place of these labels, do not "
+    "rename them, and do not omit any of the seven labels. "
+    "Do not invent unrelated tasks such as social media, chat, login, or generic user profiles.\n\n"
+    f"Product Specification:\n{product_spec}"
+)
 development_engineer_knowledge_agent = KnowledgeAugmentedPromptAgent(
     openai_api_key, persona_dev_engineer, knowledge_dev_engineer
 )
@@ -98,7 +129,17 @@ development_engineer_evaluation_criteria = (
     "Description: Detailed explanation of the technical work required\n"
     "Acceptance Criteria: Specific requirements that must be met for completion\n"
     "Estimated Effort: Time or complexity estimation\n"
-    "Dependencies: Any tasks that must be completed first"
+    "Dependencies: Any tasks that must be completed first\n"
+    "Answer No if the literal labels 'Task ID:', 'Task Title:', 'Related User Story:', "
+    "'Description:', 'Acceptance Criteria:', 'Estimated Effort:', and 'Dependencies:' "
+    "are not each present verbatim for every task. Markdown headers, numbered bullet "
+    "lists (e.g. '- Task 1: ...'), or renamed labels do NOT satisfy this criteria and "
+    "must be marked No, even if the content is otherwise well-organized. "
+    "Every task must also be grounded in the Email Router product specification "
+    "(email ingestion, classification, RAG responses, SME routing, dashboards, "
+    "routing rules, manual override, privacy, or security). Reject any task that "
+    "is generic or unrelated to the Email Router, such as social media, chat, "
+    "login, or profile management, even if the formatting is correct."
 )
 development_engineer_evaluation_agent = EvaluationAgent(
     openai_api_key,
@@ -162,13 +203,16 @@ print("\nDefining workflow steps from the workflow prompt")
 workflow_steps = action_planning_agent.extract_steps_from_prompt(workflow_prompt)
 
 completed_steps = []
+context = f"Email Router product specification:\n{product_spec}\n"
 
 for step in workflow_steps:
     print(f"\nProcessing step: {step}")
-    result = routing_agent.route(step)
+    routed_query = f"Use only this context:\n{context}\n\nCurrent step:\n{step}"
+    result = routing_agent.route(routed_query)
     completed_steps.append(result)
+    context += f"\n\nStep: {step}\nResult:\n{result}"
     print(f"Result of this step:\n{result}")
 
 print("\n*** Workflow execution completed ***\n")
 print("Final output of the workflow:")
-print(completed_steps[-1])
+print("\n\n".join(completed_steps))
